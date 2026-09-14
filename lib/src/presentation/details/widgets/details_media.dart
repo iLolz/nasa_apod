@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
@@ -5,10 +7,7 @@ import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 import '../../../domain/entities/apod_image.dart';
 
 class DetailsMedia extends StatefulWidget {
-  const DetailsMedia({
-    required this.image,
-    super.key,
-  });
+  const DetailsMedia({required this.image, super.key});
 
   final ApodImage image;
 
@@ -37,14 +36,16 @@ class _DetailsMediaState extends State<DetailsMedia> {
     super.initState();
 
     if (widget.image.isVideo && widget.image.hasValidContentUrl) {
-      _controller = YoutubePlayerController(
-        initialVideoId:
-            YoutubePlayer.convertUrlToId(widget.image.contentUrl) ?? '',
-        flags: const YoutubePlayerFlags(
-          autoPlay: false,
-          mute: false,
-        ),
+      final videoId = YoutubePlayerController.convertUrlToId(
+        widget.image.contentUrl,
       );
+      if (videoId != null) {
+        _controller = YoutubePlayerController.fromVideoId(
+          videoId: videoId,
+          autoPlay: false,
+          params: const YoutubePlayerParams(mute: false),
+        );
+      }
     }
 
     if (!widget.image.isVideo && widget.image.hasValidContentUrl) {
@@ -86,7 +87,7 @@ class _DetailsMediaState extends State<DetailsMedia> {
   @override
   void dispose() {
     _routeAnimation?.removeStatusListener(_handleRouteStatusChange);
-    _controller?.dispose();
+    unawaited(_controller?.close());
     super.dispose();
   }
 
@@ -132,19 +133,20 @@ class _DetailsMediaState extends State<DetailsMedia> {
         children: [
           Hero(
             tag: widget.image.heroTag,
-            flightShuttleBuilder: (
-              flightContext,
-              animation,
-              flightDirection,
-              fromHeroContext,
-              toHeroContext,
-            ) {
-              return _buildImageLayer(
-                flightContext,
-                previewUrl,
-                key: const ValueKey('hero-flight-preview'),
-              );
-            },
+            flightShuttleBuilder:
+                (
+                  flightContext,
+                  animation,
+                  flightDirection,
+                  fromHeroContext,
+                  toHeroContext,
+                ) {
+                  return _buildImageLayer(
+                    flightContext,
+                    previewUrl,
+                    key: const ValueKey('hero-flight-preview'),
+                  );
+                },
             child: _buildImageLayer(
               context,
               previewUrl,
@@ -168,19 +170,13 @@ class _DetailsMediaState extends State<DetailsMedia> {
     );
   }
 
-  Widget _buildImageLayer(
-    BuildContext context,
-    String imageUrl, {
-    Key? key,
-  }) {
+  Widget _buildImageLayer(BuildContext context, String imageUrl, {Key? key}) {
     if (imageUrl.isEmpty) {
       return ColoredBox(
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
         child: const SizedBox(
           height: 240,
-          child: Center(
-            child: Icon(Icons.broken_image_outlined, size: 48),
-          ),
+          child: Center(child: Icon(Icons.broken_image_outlined, size: 48)),
         ),
       );
     }
@@ -202,9 +198,7 @@ class _DetailsMediaState extends State<DetailsMedia> {
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
         child: const SizedBox(
           height: 240,
-          child: Center(
-            child: Icon(Icons.broken_image_outlined, size: 48),
-          ),
+          child: Center(child: Icon(Icons.broken_image_outlined, size: 48)),
         ),
       ),
     );

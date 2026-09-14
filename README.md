@@ -4,8 +4,22 @@ Flutter app that consumes NASA's APOD API and presents a paginated feed of astro
 
 ## Requirements
 
-- Flutter SDK compatible with `sdk: ">=3.8.0 <4.0.0"`
+- Flutter **3.47.4** / Dart **3.13.3**, pinned in `.flutter-version`
+- Dart package minimum: 3.12; Flutter minimum: 3.44
 - A NASA API key
+
+## Project SDK
+
+Install the pinned SDK in this checkout, then use it for every Flutter/Dart command:
+
+```bash
+git clone --depth 1 --branch "$(cat .flutter-version)" https://github.com/flutter/flutter.git .flutter-sdk
+export PATH="$PWD/.flutter-sdk/bin:$PATH"
+flutter --version
+```
+
+The local `.flutter-sdk` directory is ignored by Git. In VS Code, set
+`dart.flutterSdkPath` to `.flutter-sdk`. Existing shared SDK installations are unchanged.
 
 ## Configuration
 
@@ -84,15 +98,15 @@ flutter run --dart-define=apiKey=YOUR_API_KEY --dart-define=baseUrl=https://api.
 
 ## Main Dependencies
 
-- `dio` `^5.9.0`
-- `bloc` `^9.0.0`
-- `flutter_bloc` `^9.0.0`
-- `get_it` `^9.0.0`
-- `equatable` `^2.0.8`
-- `cached_network_image` `^3.4.1`
-- `intl` `^0.20.0`
-- `path_provider` `^2.1.5`
-- `youtube_player_flutter` `^9.0.0`
+- `dio` `^5.11.1`
+- `bloc` `^9.2.1`
+- `flutter_bloc` `^9.1.1`
+- `get_it` `^9.2.1`
+- `equatable` `^2.1.0`
+- `cached_network_image` `^4.0.0`
+- `intl` `^0.20.3`
+- `path_provider` `^2.1.6`
+- `youtube_player_flutter` `^10.0.1`
 
 ## Notes
 

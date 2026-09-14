@@ -13,8 +13,8 @@ typedef DirectoryProvider = Future<Directory> Function();
 
 class ImagesLocalDataSourceImpl extends ImagesLocalDataSource {
   const ImagesLocalDataSourceImpl({
-    DirectoryProvider directoryProvider = getApplicationSupportDirectory,
-  }) : _directoryProvider = directoryProvider;
+    this._directoryProvider = getApplicationSupportDirectory,
+  });
 
   final DirectoryProvider _directoryProvider;
 
@@ -32,9 +32,8 @@ class ImagesLocalDataSourceImpl extends ImagesLocalDataSource {
 
       return decoded
           .map(
-            (item) => ApodImageModel.fromMap(
-              Map<String, dynamic>.from(item as Map),
-            ),
+            (item) =>
+                ApodImageModel.fromMap(Map<String, dynamic>.from(item as Map)),
           )
           .toList(growable: false);
     } catch (e) {
