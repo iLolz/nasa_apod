@@ -93,23 +93,19 @@ GET https://api.nasa.gov/planetary/apod?api_key=YOUR_KEY&start_date=2024-01-01&e
 
 ```dart
 // ApodImageModel.fromMap()
-ApodImageModel(
-  date: DateTime.parse(json['date']),
-  explanation: json['explanation'],
-  hdImageUrl: json['media_type'] == 'video' ? json['url'] : json['hdurl'] ?? json['url'],
-  title: json['title'],
-  mediaType: json['media_type'],
-  imageUrl: json['media_type'] == 'video' ? json['thumbnail_url'] : json['url'],
-);
+// image: preview = url, content = hdurl (ou url)
+// video: preview = thumbnail_url, content = url
+// toMap() grava os mesmos campos para o cache sobreviver à leitura
 
 // toEntity()
 ApodImage(
   date: date,
   description: explanation,
-  imageUrl: imageUrl,
+  previewUrl: imageUrl,
+  contentUrl: hdImageUrl,
   title: title,
   mediaType: mediaType,
-  hdImageUrl: hdImageUrl,
+  copyright: copyright,
 );
 ```
 
@@ -123,11 +119,12 @@ class Pagination {
   final DateTime endDate;
   final bool thumbs;
 
-  // Carrega 10 dias por vez
-  factory Pagination.empty() {
+  // 10 dias inclusivos, encerrando no dia civil da APOD
+  factory Pagination.empty({DateTime? now}) {
+    final endDate = ApodCalendar.date(now ?? DateTime.now());
     return Pagination(
-      startDate: DateTime.now().subtract(const Duration(days: 10)),
-      endDate: DateTime.now(),
+      startDate: endDate.subtract(const Duration(days: 9)),
+      endDate: endDate,
       thumbs: true,
     );
   }
@@ -149,9 +146,9 @@ class Pagination {
 
 | Código | Descrição | Tratamento |
 |--------|-----------|------------|
-| 403 | API Key inválida ou ausente | Verificar configuração |
-| 429 | Rate limit excedido | Aguardar ou usar DEMO_KEY |
-| 500 | Erro interno da API | Retry com backoff |
+| 403 | API Key inválida ou ausente | `NetworkException`; a UI pede para tentar de novo |
+| 429 | Rate limit excedido | Uma nova tentativa e, se persistir, `NetworkException` |
+| 500 | Erro interno da API | Uma nova tentativa e, se persistir, `NetworkException` |
 
 ### Rate Limits
 

@@ -1,29 +1,29 @@
-enum ApodMediaType {
-  image,
-  video,
-  unknown,
-}
+import 'package:equatable/equatable.dart';
 
-class ApodImage {
+enum ApodMediaType { image, video, unknown }
+
+class ApodImage extends Equatable {
   final String previewUrl;
   final String contentUrl;
   final String title;
   final String description;
   final DateTime date;
-  final String displayDate;
   final ApodMediaType mediaType;
+  final String? copyright;
 
-  ApodImage({
+  const ApodImage({
     required this.previewUrl,
     required this.title,
     required this.description,
     required this.date,
-    required this.displayDate,
     required this.mediaType,
     required this.contentUrl,
+    this.copyright,
   });
 
   bool get isVideo => mediaType == ApodMediaType.video;
+
+  bool get hasCopyright => copyright != null && copyright!.isNotEmpty;
 
   String get heroTag => '${date.toIso8601String()}|$title';
 
@@ -38,4 +38,15 @@ class ApodImage {
 
     return uri != null && uri.hasScheme && uri.hasAuthority;
   }
+
+  @override
+  List<Object?> get props => [
+    previewUrl,
+    contentUrl,
+    title,
+    description,
+    date,
+    mediaType,
+    copyright,
+  ];
 }

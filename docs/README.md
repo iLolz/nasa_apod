@@ -32,23 +32,20 @@ lib/
 ├── main.dart                              ← Entry Point
 └── src/
     ├── core/
-    │   ├── services/dio_service.dart      ← Config HTTP
-    │   └── utils/
-    │       ├── exceptions.dart            ← Exceções
-    │       └── formatters.dart            ← Formatadores
+    │   ├── services/                      ← HTTP e configuração
+    │   └── utils/                         ← Exceções e datas
     ├── data/
-    │   ├── data_source/*_impl.dart        ← Chamadas API
-    │   ├── models/*_model.dart            ← DTOs
-    │   └── repository/*_impl.dart         ← Repositories
+    │   ├── data_source/                   ← API, cache em arquivo e memória
+    │   ├── models/                        ← DTOs
+    │   └── repository/                    ← Implementação
+    ├── di/app_scope.dart                  ← Composition root
     ├── domain/
-    │   ├── entities/*.dart                ← Entidades
-    │   └── usecase/*.dart                 ← Casos de Uso
+    │   ├── entities/
+    │   ├── repositories/                  ← Contrato
+    │   └── usecase/
     └── presentation/
-        ├── home_cubit.dart                ← Gerenciador Estado
-        ├── home/
-        │   ├── home_page.dart             ← Tela Principal
-        │   └── home_state.dart            ← Estados
-        └── details/details_page.dart      ← Tela Detalhes
+        ├── home/                          ← Página, cubit e estado
+        └── details/                       ← Tela de detalhes
 ```
 
 ## Diagrama de Dependências
@@ -59,7 +56,7 @@ lib/
                     └──────┬──────┘
                            │
                     ┌──────▼──────┐
-                    │  HomePage   │ ◄── Injeção de Dependências
+                    │  HomePage   │ ◄── BlocProvider lê o use case
                     └──────┬──────┘
                            │
               ┌────────────┼────────────┐

@@ -15,7 +15,6 @@ void main() {
         title: 'Video',
         description: '',
         date: DateTime(2026, 9, 14),
-        displayDate: '14/09/2026',
         mediaType: ApodMediaType.video,
       );
 

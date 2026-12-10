@@ -31,8 +31,8 @@ Este documento serve como guia para criar novas features seguindo a arquitetura 
   - Implementar chamadas à API
   - Tratar exceções com `DataSourceException`
 
-- [ ] **Repository Interface** (`repository/nome_repository.dart`)
-  - Definir contrato abstrato
+- [ ] **Repository Interface** (`domain/repositories/nome_repository.dart`)
+  - Definir contrato abstrato no domínio
   - Receber e retornar Entities
 
 - [ ] **Repository Implementation** (`repository/nome_repository_impl.dart`)
@@ -44,7 +44,7 @@ Este documento serve como guia para criar novas features seguindo a arquitetura 
 
 - [ ] **State** (`nome_feature/nome_state.dart`)
   - Estender `Equatable`
-  - Criar estados: Initial, Loading, Loaded, Error
+  - Usar um único estado com `status`, dados e erro, mais `copyWith`
 
 - [ ] **Cubit** (`nome_feature/nome_cubit.dart` ou na raiz de presentation)
   - Injetar UseCase via construtor
@@ -61,28 +61,16 @@ Este documento serve como guia para criar novas features seguindo a arquitetura 
 
 ### 4. Injeção de Dependências
 
-Adicionar em `HomePage.initState()` ou criar um arquivo de configuração:
+Inclua a construção em `lib/src/di/app_scope.dart` e publique na árvore:
 
 ```dart
-// DataSource
-getIt.registerFactory<NomeDataSource>(
-  () => NomeDataSourceImpl(getIt.get<Dio>()),
-);
+RepositoryProvider<NomeUsecase>.value(
+  value: usecase,
+)
 
-// Repository
-getIt.registerFactory<NomeRepository>(
-  () => NomeRepositoryImpl(getIt.get<NomeDataSource>()),
-);
-
-// UseCase
-getIt.registerFactory<NomeUsecase>(
-  () => NomeUsecase(getIt.get<NomeRepository>()),
-);
-
-// Cubit
-getIt.registerSingleton<NomeCubit>(
-  NomeCubit(getIt.get<NomeUsecase>()),
-);
+BlocProvider<NomeCubit>(
+  create: (context) => NomeCubit(context.read<NomeUsecase>()),
+)
 ```
 
 ---

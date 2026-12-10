@@ -10,13 +10,13 @@ void main() {
         title: 'Galaxy',
         description: 'Description',
         date: DateTime(2024, 1, 20),
-        displayDate: '20/01/2024',
         mediaType: ApodMediaType.image,
       );
 
       expect(image.hasValidPreviewUrl, isTrue);
       expect(image.hasValidContentUrl, isTrue);
       expect(image.isVideo, isFalse);
+      expect(image.hasCopyright, isFalse);
     });
 
     test('rejects empty or malformed urls', () {
@@ -26,12 +26,36 @@ void main() {
         title: 'Galaxy',
         description: 'Description',
         date: DateTime(2024, 1, 20),
-        displayDate: '20/01/2024',
-        mediaType: ApodMediaType.image,
+        mediaType: ApodMediaType.unknown,
       );
 
       expect(image.hasValidPreviewUrl, isFalse);
       expect(image.hasValidContentUrl, isFalse);
+      expect(image.mediaType, ApodMediaType.unknown);
+    });
+
+    test('compares images by value', () {
+      final first = ApodImage(
+        previewUrl: 'https://example.com/image.jpg',
+        contentUrl: 'https://example.com/hd.jpg',
+        title: 'Galaxy',
+        description: 'Description',
+        date: DateTime(2024, 1, 20),
+        mediaType: ApodMediaType.image,
+        copyright: 'NASA',
+      );
+      final second = ApodImage(
+        previewUrl: 'https://example.com/image.jpg',
+        contentUrl: 'https://example.com/hd.jpg',
+        title: 'Galaxy',
+        description: 'Description',
+        date: DateTime(2024, 1, 20),
+        mediaType: ApodMediaType.image,
+        copyright: 'NASA',
+      );
+
+      expect(first, second);
+      expect(first.hasCopyright, isTrue);
     });
   });
 }

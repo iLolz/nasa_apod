@@ -1,0 +1,26 @@
+name: Analyze and test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: flutter-sdk
+        run: echo "version=$(tr -d '[:space:]' < .flutter-version)" >> "$GITHUB_OUTPUT"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ steps.flutter-sdk.outputs.version }}
+          channel: stable
+          cache: true
+      - name: Check the installed Flutter pin
+        run: |
+          expected="$(tr -d '[:space:]' < .flutter-version)"
+          actual="$(flutter --version | awk 'NR==1 { print $2 }')"
+          test "$actual" = "$expected"
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test

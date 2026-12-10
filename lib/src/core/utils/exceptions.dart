@@ -1,11 +1,7 @@
-import 'dart:developer';
-
 class BaseException implements Exception {
   final String message;
 
-  BaseException(this.message) {
-    log('$runtimeType  :$message');
-  }
+  BaseException(this.message);
 }
 
 class UsecaseException extends BaseException {
@@ -22,4 +18,8 @@ class DataSourceException extends BaseException {
 
 class RepositoryException extends BaseException {
   RepositoryException(super.message);
+}
+
+class ConfigurationException extends BaseException {
+  ConfigurationException(super.message);
 }

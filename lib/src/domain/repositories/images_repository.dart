@@ -1,5 +1,5 @@
-import '../../domain/entities/apod_image.dart';
-import '../../domain/entities/pagination.dart';
+import '../entities/apod_image.dart';
+import '../entities/pagination.dart';
 
 abstract class ImagesRepository {
   const ImagesRepository();

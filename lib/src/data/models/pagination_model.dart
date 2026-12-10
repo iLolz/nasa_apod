@@ -1,11 +1,15 @@
 import '../../core/utils/formatters.dart';
 import '../../domain/entities/pagination.dart';
 
-class PaginationModel extends Pagination {
+class PaginationModel {
+  final DateTime startDate;
+  final DateTime endDate;
+  final bool thumbs;
+
   const PaginationModel({
-    required super.startDate,
-    required super.endDate,
-    required super.thumbs,
+    required this.startDate,
+    required this.endDate,
+    required this.thumbs,
   });
 
   factory PaginationModel.fromPagination(Pagination pagination) {

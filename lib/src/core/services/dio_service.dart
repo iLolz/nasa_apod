@@ -1,19 +1,20 @@
 import 'package:dio/dio.dart';
 
+import 'app_config.dart';
+
 class DioService {
+  final AppConfig _config;
+
+  const DioService(this._config);
+
   Dio setup() {
-    const baseUrl = String.fromEnvironment('baseUrl');
-    const apiKey = String.fromEnvironment('apiKey');
-
-    final options = BaseOptions(
-      baseUrl: baseUrl,
-      connectTimeout: const Duration(seconds: 15),
-      receiveTimeout: const Duration(seconds: 5),
-      queryParameters: {
-        'api_key': apiKey,
-      },
+    return Dio(
+      BaseOptions(
+        baseUrl: _config.baseUrl,
+        connectTimeout: const Duration(seconds: 15),
+        receiveTimeout: const Duration(seconds: 30),
+        queryParameters: {'api_key': _config.apiKey},
+      ),
     );
-
-    return Dio(options);
   }
 }

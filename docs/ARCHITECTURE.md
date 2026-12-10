@@ -11,22 +11,22 @@ lib/
 ├── main.dart
 └── src/
     ├── core/
-    │   ├── di/
     │   ├── services/
     │   └── utils/
     ├── data/
     │   ├── data_source/
     │   ├── models/
     │   └── repository/
+    ├── di/
     ├── domain/
     │   ├── entities/
+    │   ├── repositories/
     │   └── usecase/
     └── presentation/
         ├── details/
         │   └── widgets/
-        ├── home/
-        │   └── widgets/
-        └── home_cubit.dart
+        └── home/
+            └── widgets/
 ```
 
 ## Fluxo de Dados
@@ -39,11 +39,13 @@ UI -> HomeCubit -> ApodImagesUsecase -> ImagesRepository
 
 Resumo do fluxo:
 
-- a tela inicial cria `HomeCubit` via GetIt
-- `HomeCubit` solicita imagens ao use case
-- o repositório consulta primeiro o cache local por janela de paginação
-- se não houver cache, busca na API remota
-- a resposta remota é convertida em modelos, persistida localmente e transformada em entidades de domínio
+- `bootstrap()` monta o grafo em `AppScope` e publica o use case com `RepositoryProvider`
+- `HomeCubit` solicita imagens ao use case com a janela já guardada no estado
+- o use case pede os itens ao contrato `ImagesRepository`, que vive no domínio, e ordena do mais recente para o mais antigo
+- a implementação consulta o cache local por janela histórica
+- lista vazia, leitura inválida ou janela que inclui o dia APOD atual seguem para a API
+- a resposta remota é convertida em modelos, persistida quando o disco aceita, e transformada em entidades
+- falha ao salvar o cache não descarta a resposta remota
 
 ## Camadas
 
@@ -53,16 +55,16 @@ Responsável por renderização, interação do usuário e transições de tela.
 
 Pontos relevantes:
 
-- [home_page.dart](/Users/alencar/Projects/personal/nasa_apod/lib/src/presentation/home/home_page.dart) decide entre loading inicial, erro inicial e conteúdo carregado.
-- [home_state.dart](/Users/alencar/Projects/personal/nasa_apod/lib/src/presentation/home/home_state.dart) usa um único estado explícito com:
+- [home_page.dart](../lib/src/presentation/home/home_page.dart) decide entre loading inicial, erro inicial e conteúdo carregado.
+- [home_state.dart](../lib/src/presentation/home/home_state.dart) usa um único estado explícito com:
   - `HomeStatus`
   - `pagination`
   - `images`
   - `error`
-- [home_cubit.dart](/Users/alencar/Projects/personal/nasa_apod/lib/src/presentation/home_cubit.dart) controla o carregamento inicial, paginação e mapeamento de erros para a UI.
+- [home_cubit.dart](../lib/src/presentation/home/home_cubit.dart) controla o carregamento inicial, a paginação e o texto de erro mostrado na UI.
 - A lista principal usa renderização lazy com slivers para evitar build/layout de todos os cards de uma vez.
-- [details_media.dart](/Users/alencar/Projects/personal/nasa_apod/lib/src/presentation/details/widgets/details_media.dart) concentra a lógica de hero, placeholder estável, imagem HD e vídeo.
-- [error_panel.dart](/Users/alencar/Projects/personal/nasa_apod/lib/src/presentation/home/widgets/error_panel.dart) padroniza a UI de erro em forma de card com alerta e ação de retry.
+- [details_media.dart](../lib/src/presentation/details/widgets/details_media.dart) concentra a lógica de hero da imagem, placeholder estável, imagem HD e vídeo em 16:9.
+- [error_panel.dart](../lib/src/presentation/home/widgets/error_panel.dart) padroniza a UI de erro em forma de card com alerta e ação de retry.
 
 ### Domain
 
@@ -70,12 +72,15 @@ Responsável pelas regras centrais da aplicação.
 
 Pontos relevantes:
 
-- [apod_image.dart](/Users/alencar/Projects/personal/nasa_apod/lib/src/domain/entities/apod_image.dart) representa o item de APOD com semântica explícita:
+- [apod_image.dart](../lib/src/domain/entities/apod_image.dart) representa o item de APOD com semântica explícita:
   - `previewUrl`
   - `contentUrl`
   - `ApodMediaType`
-- [pagination.dart](/Users/alencar/Projects/personal/nasa_apod/lib/src/domain/entities/pagination.dart) define a janela de paginação.
-- [apod_images_usecase.dart](/Users/alencar/Projects/personal/nasa_apod/lib/src/domain/usecase/apod_images_usecase.dart) encapsula o caso de uso de carregar imagens.
+  - `copyright` opcional
+  - `date` como `DateTime`; a formatação `dd/MM/yyyy` fica na apresentação
+- [pagination.dart](../lib/src/domain/entities/pagination.dart) define janelas de 10 dias inclusivos. O fim da primeira janela é o dia civil de `America/New_York`.
+- [images_repository.dart](../lib/src/domain/repositories/images_repository.dart) é o contrato usado pelo caso de uso. A implementação fica na camada de dados.
+- [apod_images_usecase.dart](../lib/src/domain/usecase/apod_images_usecase.dart) carrega imagens e as ordena da mais recente para a mais antiga.
 
 ### Data
 
@@ -83,26 +88,28 @@ Responsável por acesso a dados remotos, cache local e mapeamento.
 
 Pontos relevantes:
 
-- [images_data_source_impl.dart](/Users/alencar/Projects/personal/nasa_apod/lib/src/data/data_source/images_data_source_impl.dart) faz a chamada HTTP com Dio.
+- [images_data_source_impl.dart](../lib/src/data/data_source/images_data_source_impl.dart) faz a chamada HTTP com Dio, traduz falhas de transporte, 403, 429 e 5xx para `NetworkException`, e tenta 429/5xx mais uma vez.
 - O parsing do payload JSON acontece em isolate secundária com `Isolate.run(...)` para reduzir trabalho na main isolate.
-- [images_local_data_source_impl.dart](/Users/alencar/Projects/personal/nasa_apod/lib/src/data/data_source/images_local_data_source_impl.dart) armazena metadados localmente por janela de paginação usando JSON em disco.
-- [images_repository_impl.dart](/Users/alencar/Projects/personal/nasa_apod/lib/src/data/repository/images_repository_impl.dart) faz a orquestração entre cache local e fonte remota.
-- [apod_image_model.dart](/Users/alencar/Projects/personal/nasa_apod/lib/src/data/models/apod_image_model.dart) faz serialização, desserialização e conversão para entidade.
+- O cache local usa arquivo JSON onde `dart:io` existe e memória no web, escolhido por import condicional.
+- [images_repository_impl.dart](../lib/src/data/repository/images_repository_impl.dart) faz a orquestração entre cache local e fonte remota.
+- [apod_image_model.dart](../lib/src/data/models/apod_image_model.dart) faz serialização, desserialização e conversão para entidade. Vídeo persiste `url` e `thumbnail_url` de forma simétrica à API.
+- [pagination_model.dart](../lib/src/data/models/pagination_model.dart) é um DTO. Ele não estende a entidade.
 
 ## Injeção de Dependências
 
-O projeto usa GetIt configurado em [injection_container.dart](/Users/alencar/Projects/personal/nasa_apod/lib/src/core/di/injection_container.dart), chamado por `bootstrap()` em [main.dart](/Users/alencar/Projects/personal/nasa_apod/lib/main.dart).
+O grafo é montado em [app_scope.dart](../lib/src/di/app_scope.dart) e chamado por `bootstrap()` em [main.dart](../lib/main.dart). Não há service locator. O composition root fica fora de `core/` porque conhece as implementações de dados.
 
-Dependências registradas:
+`MyApp` publica `ApodImagesUsecase` com `RepositoryProvider`. `HomePage` cria um `HomeCubit` novo com `BlocProvider` e `context.read<ApodImagesUsecase>()`. Cada página recebe o próprio cubit.
+
+`apiKey` e `baseUrl` são obrigatórios. Sem eles, `AppScope.create()` lança `ConfigurationException` antes de `runApp`.
+
+Objetos criados no grafo:
 
 - `Dio`
-- `ImageDataSource`
+- `ImagesDataSource`
 - `ImagesLocalDataSource`
-- `ImagesRepository`
+- `ImagesRepository` (contrato de domínio, implementação de dados)
 - `ApodImagesUsecase`
-- `HomeCubit`
-
-`HomeCubit` é registrado como factory. O restante usa singleton lazy.
 
 ## Estado da Home
 
@@ -128,9 +135,13 @@ Atualmente existem dois tipos de cache:
 
 O cache local de metadados:
 
-- usa o diretório de suporte da aplicação
-- salva arquivos JSON por `startDate`, `endDate` e `thumbs`
-- acelera janelas já carregadas
+- no Android, iOS, desktop e testes usa o diretório de suporte da aplicação
+- no web guarda a mesma janela em memória, porque o cache de arquivo depende de `dart:io`
+- salva arquivos JSON por `startDate`, `endDate` e `thumbs`, com datas `YYYY-MM-DD`
+- trata lista vazia como ausência de cache
+- não reutiliza a janela que inclui o dia APOD atual
+- pula item inválido em vez de invalidar a janela inteira
+- se o arquivo estiver corrompido, a leitura falha e o repositório busca na rede
 
 ## Tratamento de Erros
 
@@ -150,7 +161,9 @@ Erros de UI:
 - `HomeErrorType.parsing`
 - `HomeErrorType.unknown`
 
-A apresentação converte erros técnicos em um `HomeError` tipado para decidir a mensagem e a experiência de retry.
+A apresentação converte o tipo da exceção em um `HomeError` e mostra uma mensagem em português. O texto técnico da exceção não chega à UI.
+
+Timeout, falha de conexão, 403, 429 e 5xx viram `HomeErrorType.network`. Falhas de parsing e das camadas de dados/domínio viram `HomeErrorType.parsing`.
 
 ## Performance
 
@@ -167,11 +180,11 @@ Melhorias já aplicadas:
 O projeto possui cobertura automatizada para:
 
 - entidades e use cases
-- cubit e estado
-- data source remoto e local
-- repositório
-- widget tests da home e tela de detalhes
-- bootstrap e injeção de dependências
+- cubit, estado e continuidade das janelas de paginação
+- data source remoto, cache em arquivo e cache em memória
+- repositório, incluindo falha de cache e janela do dia atual
+- widget tests da home, de `DetailsMedia` e de `DetailsPage`
+- bootstrap, configuração obrigatória e composição do grafo
 
 Comandos usados no dia a dia:
 
@@ -185,12 +198,15 @@ flutter test --coverage
 
 | Pacote | Versão | Propósito |
 |--------|--------|-----------|
-| `dio` | `^5.9.0` | Cliente HTTP |
-| `bloc` | `^9.0.0` | Gerenciamento de estado |
-| `flutter_bloc` | `^9.0.0` | Integração com Flutter |
-| `get_it` | `^9.0.0` | Injeção de dependências |
-| `equatable` | `^2.0.8` | Comparação de objetos |
-| `cached_network_image` | `^3.4.1` | Cache e carregamento de imagens |
-| `intl` | `^0.20.0` | Formatação de datas |
-| `path_provider` | `^2.1.5` | Diretório para cache local |
-| `youtube_player_flutter` | `^9.0.0` | Reprodução de vídeos |
+| `dio` | `^5.11.1` | Cliente HTTP |
+| `bloc` | `^9.2.1` | Gerenciamento de estado |
+| `flutter_bloc` | `^9.1.1` | Integração com Flutter e providers |
+| `equatable` | `^2.1.0` | Comparação de objetos |
+| `cached_network_image` | `^4.0.0` | Cache e carregamento de imagens |
+| `intl` | `^0.20.2` | Formatação de datas |
+| `path_provider` | `^2.1.6` | Diretório para cache local |
+| `youtube_player_flutter` | `^10.0.1` | Reprodução de vídeos |
+
+## Plataformas
+
+Android, iOS e desktop são os alvos com cache em arquivo. O web compila o cache em memória. A reprodução de YouTube continua limitada no web por causa do player nativo.

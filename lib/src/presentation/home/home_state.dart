@@ -12,20 +12,20 @@ enum HomeStatus {
   loadMoreError,
 }
 
-enum HomeErrorType {
-  network,
-  parsing,
-  unknown,
+enum HomeErrorType { network, parsing, unknown }
+
+class HomeErrorMessages {
+  static const network =
+      'Não foi possível obter os dados da NASA. Tente de novo.';
+  static const parsing = 'Não foi possível ler a resposta da NASA.';
+  static const unknown = 'Algo inesperado aconteceu. Tente de novo.';
 }
 
 class HomeError extends Equatable {
   final HomeErrorType type;
   final String message;
 
-  const HomeError({
-    required this.type,
-    required this.message,
-  });
+  const HomeError({required this.type, required this.message});
 
   @override
   List<Object?> get props => [type, message];
