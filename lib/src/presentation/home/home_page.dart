@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../core/di/injection_container.dart';
-import '../home_cubit.dart';
+import '../../di/injection_container.dart';
+import 'home_cubit.dart';
 import 'home_state.dart';
 import 'widgets/custom_error.dart';
 import 'widgets/loaded/loaded_state_widget.dart';
@@ -15,7 +15,7 @@ class HomePage extends StatelessWidget {
     return SafeArea(
       child: Scaffold(
         body: BlocProvider<HomeCubit>(
-          create: (context) => sl<HomeCubit>()..getImages(),
+          create: (context) => getIt<HomeCubit>()..getImages(),
           child: BlocBuilder<HomeCubit, HomeState>(
             builder: (context, HomeState state) {
               if (state.isInitialLoading) {

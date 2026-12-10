@@ -8,6 +8,7 @@ class ApodImageModel {
   final String title;
   final String mediaType;
   final String imageUrl;
+  final String? copyright;
 
   const ApodImageModel({
     required this.date,
@@ -16,6 +17,7 @@ class ApodImageModel {
     required this.title,
     required this.mediaType,
     required this.imageUrl,
+    this.copyright,
   });
 
   factory ApodImageModel.fromMap(Map<String, dynamic> json) {
@@ -49,20 +51,22 @@ class ApodImageModel {
       return stringValue('url');
     }
 
+    final copyright = stringValue('copyright');
+
     return ApodImageModel(
-      date: DateTime.parse(json['date']),
+      date: DateTime.parse(json['date'] as String),
       explanation: stringValue('explanation'),
       hdImageUrl: hdUrl(),
       title: stringValue('title'),
       mediaType: stringValue('media_type'),
       imageUrl: url(),
+      copyright: copyright.isEmpty ? null : copyright,
     );
   }
 
   ApodImage toEntity() {
     return ApodImage(
       date: date,
-      displayDate: Formatters.toDateString(date),
       description: explanation,
       previewUrl: imageUrl,
       title: title,
@@ -72,17 +76,22 @@ class ApodImageModel {
         _ => ApodMediaType.unknown,
       },
       contentUrl: hdImageUrl,
+      copyright: copyright,
     );
   }
 
   Map<String, dynamic> toMap() {
+    final isVideo = mediaType == 'video';
+
     return {
-      'date': date.toIso8601String().split('T').first,
+      'date': Formatters.toYMD(date),
       'explanation': explanation,
-      'hdurl': hdImageUrl,
       'title': title,
       'media_type': mediaType,
-      'url': imageUrl,
+      'url': isVideo ? hdImageUrl : imageUrl,
+      if (isVideo) 'thumbnail_url': imageUrl,
+      if (!isVideo) 'hdurl': hdImageUrl,
+      if (copyright != null) 'copyright': copyright,
     };
   }
 }

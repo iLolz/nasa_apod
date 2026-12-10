@@ -2,15 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../domain/entities/apod_image.dart';
-import '../../../home_cubit.dart';
+import '../../home_cubit.dart';
 import '../../home_state.dart';
 import 'image_card.dart';
 import 'load_more_error.dart';
 
 class LoadedStateWidget extends StatefulWidget {
-  const LoadedStateWidget({
-    super.key,
-  });
+  const LoadedStateWidget({super.key});
 
   @override
   State<LoadedStateWidget> createState() => _LoadedStateWidgetState();
@@ -24,23 +22,34 @@ class _LoadedStateWidgetState extends State<LoadedStateWidget> {
 
   @override
   void initState() {
-    scrollController.addListener(() {
-      if (!scrollController.hasClients) {
+    super.initState();
+    scrollController.addListener(_requestLoadMoreIfNeeded);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
         return;
       }
 
-      final threshold =
-          scrollController.position.maxScrollExtent - _loadMoreOffset;
-
-      if (scrollController.position.pixels >= threshold &&
-          !_hasRequestedLoadMore) {
-        _hasRequestedLoadMore = true;
-        context.read<HomeCubit>().loadMoreImages();
-      } else if (scrollController.position.pixels < threshold) {
-        _hasRequestedLoadMore = false;
-      }
+      _requestLoadMoreIfNeeded();
     });
-    super.initState();
+  }
+
+  void _requestLoadMoreIfNeeded() {
+    if (!scrollController.hasClients || _hasRequestedLoadMore) {
+      return;
+    }
+
+    final position = scrollController.position;
+    final threshold = position.maxScrollExtent - _loadMoreOffset;
+    final fitsOnScreen = position.maxScrollExtent <= 0;
+    final reachedEnd = position.pixels >= threshold;
+
+    if (!fitsOnScreen && !reachedEnd) {
+      _hasRequestedLoadMore = false;
+      return;
+    }
+
+    _hasRequestedLoadMore = true;
+    context.read<HomeCubit>().loadMoreImages();
   }
 
   @override
@@ -56,9 +65,27 @@ class _LoadedStateWidgetState extends State<LoadedStateWidget> {
     final screenHeight = MediaQuery.sizeOf(context).height;
     final expandedHeight = (screenHeight / 3).clamp(220.0, 340.0);
 
-    return CustomScrollView(
-      controller: scrollController,
-      slivers: [
+    return BlocListener<HomeCubit, HomeState>(
+      listenWhen: (previous, current) =>
+          previous.isLoadingMore && !current.isLoadingMore,
+      listener: (context, state) {
+        _hasRequestedLoadMore = false;
+
+        if (!state.isLoaded) {
+          return;
+        }
+
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) {
+            return;
+          }
+
+          _requestLoadMoreIfNeeded();
+        });
+      },
+      child: CustomScrollView(
+        controller: scrollController,
+        slivers: [
           SliverAppBar(
             pinned: true,
             stretch: true,
@@ -94,23 +121,21 @@ class _LoadedStateWidgetState extends State<LoadedStateWidget> {
                           ],
                         ),
                         borderRadius: BorderRadius.circular(28),
-                        border: Border.all(
-                          color: colorScheme.outlineVariant,
-                        ),
+                        border: Border.all(color: colorScheme.outlineVariant),
                       ),
                       child: LayoutBuilder(
                         builder: (context, innerConstraints) {
                           final contentHeight = innerConstraints.maxHeight;
                           final compact = contentHeight < 132;
-                  final showTitle = contentHeight > 112;
-                  final showSummary = contentHeight > 180;
-                  final titleStyle = textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.6,
-                    height: 1.05,
-                    color: colorScheme.onSurface,
-                    fontSize: compact ? 22 : 28,
-                  );
+                          final showTitle = contentHeight > 112;
+                          final showSummary = contentHeight > 180;
+                          final titleStyle = textTheme.headlineMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.6,
+                            height: 1.05,
+                            color: colorScheme.onSurface,
+                            fontSize: compact ? 22 : 28,
+                          );
 
                           return Align(
                             alignment: Alignment.bottomLeft,
@@ -184,29 +209,21 @@ class _LoadedStateWidgetState extends State<LoadedStateWidget> {
           BlocSelector<HomeCubit, HomeState, List<ApodImage>>(
             selector: (state) => state.images,
             builder: (context, images) => SliverList(
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  final image = images[index];
+              delegate: SliverChildBuilderDelegate((context, index) {
+                final image = images[index];
 
-                  return Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      12,
-                      index == 0 ? 8 : 0,
-                      12,
-                      12,
-                    ),
-                    child: ImageCard(image: image),
-                  );
-                },
-                childCount: images.length,
-              ),
+                return Padding(
+                  padding: EdgeInsets.fromLTRB(12, index == 0 ? 8 : 0, 12, 12),
+                  child: ImageCard(image: image),
+                );
+              }, childCount: images.length),
             ),
           ),
           SliverToBoxAdapter(
             child: BlocSelector<HomeCubit, HomeState, bool>(
               selector: (state) => state.hasLoadMoreError,
               builder: (context, state) =>
-                  state ? const FailedToLoadMore() : const SizedBox.shrink(),
+                  state ? const LoadMoreError() : const SizedBox.shrink(),
             ),
           ),
           SliverToBoxAdapter(
@@ -221,11 +238,10 @@ class _LoadedStateWidgetState extends State<LoadedStateWidget> {
             ),
           ),
           const SliverSafeArea(
-            sliver: SliverToBoxAdapter(
-              child: SizedBox(height: 16),
-            ),
+            sliver: SliverToBoxAdapter(child: SizedBox(height: 16)),
           ),
-      ],
+        ],
+      ),
     );
   }
 }

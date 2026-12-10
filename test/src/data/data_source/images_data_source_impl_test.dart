@@ -84,11 +84,65 @@ void main() {
       expect(result.single.hdImageUrl, 'https://youtube.com/watch?v=abc123');
     });
 
-    test('wraps Dio failures with DataSourceException', () async {
+    test('maps connection failures to NetworkException', () async {
       final adapter = _FakeHttpClientAdapter((options) {
         throw DioException(
           requestOptions: options,
           message: 'network down',
+          type: DioExceptionType.connectionError,
+        );
+      });
+      final dataSource = ImagesDataSourceImpl(_dio(adapter));
+
+      expect(
+        () => dataSource.getImages(_pagination()),
+        throwsA(isA<NetworkException>()),
+      );
+    });
+
+    test('retries a rate limited response once', () async {
+      var calls = 0;
+      final adapter = _FakeHttpClientAdapter((options) {
+        calls++;
+
+        if (calls == 1) {
+          throw DioException(
+            requestOptions: options,
+            type: DioExceptionType.badResponse,
+            response: Response<dynamic>(
+              requestOptions: options,
+              statusCode: 429,
+            ),
+          );
+        }
+
+        return [
+          {
+            'date': '2024-01-20',
+            'explanation': 'A nebula.',
+            'url': 'https://example.com/image.jpg',
+            'title': 'Nebula',
+            'media_type': 'image',
+          },
+        ];
+      });
+      final dataSource = ImagesDataSourceImpl(
+        _dio(adapter),
+        retryDelay: Duration.zero,
+      );
+
+      final result = await dataSource.getImages(_pagination());
+
+      expect(calls, 2);
+      expect(result.single.title, 'Nebula');
+    });
+
+    test('keeps client errors as DataSourceException', () async {
+      final adapter = _FakeHttpClientAdapter((options) {
+        throw DioException(
+          requestOptions: options,
+          type: DioExceptionType.badResponse,
+          response: Response<dynamic>(requestOptions: options, statusCode: 400),
         );
       });
       final dataSource = ImagesDataSourceImpl(_dio(adapter));
@@ -110,9 +164,8 @@ PaginationModel _pagination() {
 }
 
 Dio _dio(HttpClientAdapter adapter) {
-  return Dio(
-    BaseOptions(baseUrl: 'https://example.com'),
-  )..httpClientAdapter = adapter;
+  return Dio(BaseOptions(baseUrl: 'https://example.com'))
+    ..httpClientAdapter = adapter;
 }
 
 class _FakeHttpClientAdapter implements HttpClientAdapter {

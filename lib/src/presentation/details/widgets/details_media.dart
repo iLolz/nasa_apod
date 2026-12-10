@@ -105,12 +105,11 @@ class _DetailsMediaState extends State<DetailsMedia> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.image.isVideo) {
-      if (_controller != null) {
-        return YoutubePlayer(controller: _controller!);
-      }
-
-      return _buildImage(context);
+    if (widget.image.isVideo && _controller != null) {
+      return AspectRatio(
+        aspectRatio: 16 / 9,
+        child: YoutubePlayer(controller: _controller!),
+      );
     }
 
     return _buildImage(context);

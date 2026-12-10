@@ -67,16 +67,17 @@ flutter run --dart-define=apiKey=YOUR_API_KEY --dart-define=baseUrl=https://api.
 ## Current Architecture
 
 - `main.dart` bootstraps Flutter bindings, initializes GetIt, and launches the app.
-- `src/core` contains shared infrastructure such as Dio setup, dependency injection, formatters, and custom exceptions.
+- `src/core` contains shared infrastructure such as Dio setup, formatters, and custom exceptions.
 - `src/data` contains remote and local data sources, DTO models, and the repository implementation.
-- `src/domain` contains entities, pagination rules, and the use case.
+- `src/domain` contains entities, the repository contract, pagination rules, and the use case.
+- `src/di` is the composition root.
 - `src/presentation` contains the home feed, explicit `HomeState`, `HomeCubit`, error panels, and details UI.
 
 ## Current Behavior
 
 - Home feed uses lazy rendering with slivers.
 - Home header expands to roughly one-third of the viewport and collapses on scroll.
-- Feed items show date and media-type badges, and those badges participate in hero transitions to the details page.
+- Feed items show date and media-type badges. The hero transition follows the image preview.
 - APOD JSON parsing runs on a background isolate.
 - Metadata is cached locally by pagination window.
 - Images and videos are handled separately in the domain model.
@@ -104,7 +105,7 @@ flutter run --dart-define=apiKey=YOUR_API_KEY --dart-define=baseUrl=https://api.
 - `get_it` `^9.2.1`
 - `equatable` `^2.1.0`
 - `cached_network_image` `^4.0.0`
-- `intl` `^0.20.3`
+- `intl` `^0.20.2`
 - `path_provider` `^2.1.6`
 - `youtube_player_flutter` `^10.0.1`
 
@@ -112,4 +113,5 @@ flutter run --dart-define=apiKey=YOUR_API_KEY --dart-define=baseUrl=https://api.
 
 - The app expects valid `apiKey` and `baseUrl` values at startup.
 - Local cache stores APOD metadata, not image bytes. Image bytes are still cached by `cached_network_image`.
-- For a deeper architecture walkthrough, see [docs/ARCHITECTURE.md](/Users/alencar/Projects/personal/nasa_apod/docs/ARCHITECTURE.md).
+- Android, iOS, and desktop keep a file cache. Web uses an in-memory metadata cache. YouTube playback stays limited on web.
+- For a deeper architecture walkthrough, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

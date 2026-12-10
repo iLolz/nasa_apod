@@ -1,8 +1,8 @@
 import 'package:bloc/bloc.dart';
 
-import '../core/utils/exceptions.dart';
-import '../domain/usecase/apod_images_usecase.dart';
-import 'home/home_state.dart';
+import '../../core/utils/exceptions.dart';
+import '../../domain/usecase/apod_images_usecase.dart';
+import 'home_state.dart';
 
 class HomeCubit extends Cubit<HomeState> {
   final ApodImagesUsecase usecase;
@@ -13,12 +13,7 @@ class HomeCubit extends Cubit<HomeState> {
     final pagination = state.pagination;
 
     try {
-      emit(
-        state.copyWith(
-          status: HomeStatus.initialLoading,
-          error: null,
-        ),
-      );
+      emit(state.copyWith(status: HomeStatus.initialLoading, error: null));
       final response = await usecase.call(pagination);
       emit(
         state.copyWith(
@@ -28,31 +23,28 @@ class HomeCubit extends Cubit<HomeState> {
           error: null,
         ),
       );
-    } catch (e) {
+    } catch (error) {
       emit(
         state.copyWith(
           status: HomeStatus.initialError,
           pagination: pagination,
-          error: _mapError(e),
+          error: _mapError(error),
         ),
       );
     }
   }
 
   Future<void> loadMoreImages() async {
-    if (!state.canLoadMore || state.isLoadingMore) return;
+    if (!state.canLoadMore || state.isLoadingMore) {
+      return;
+    }
 
     final pagination = state.pagination;
     final images = state.images;
 
     try {
-      emit(
-        state.copyWith(
-          status: HomeStatus.loadingMore,
-          error: null,
-        ),
-      );
-      final response = await usecase.call(pagination.next());
+      emit(state.copyWith(status: HomeStatus.loadingMore, error: null));
+      final response = await usecase.call(pagination);
       emit(
         state.copyWith(
           status: HomeStatus.loaded,
@@ -61,13 +53,13 @@ class HomeCubit extends Cubit<HomeState> {
           error: null,
         ),
       );
-    } catch (e) {
+    } catch (error) {
       emit(
         state.copyWith(
           status: HomeStatus.loadMoreError,
           pagination: pagination,
           images: images,
-          error: _mapError(e),
+          error: _mapError(error),
         ),
       );
     }
@@ -75,26 +67,24 @@ class HomeCubit extends Cubit<HomeState> {
 
   HomeError _mapError(Object error) {
     if (error is NetworkException) {
-      return HomeError(
+      return const HomeError(
         type: HomeErrorType.network,
-        message: error.message,
+        message: HomeErrorMessages.network,
       );
     }
 
     if (error is DataSourceException ||
         error is RepositoryException ||
         error is UsecaseException) {
-      final baseError = error as BaseException;
-
-      return HomeError(
+      return const HomeError(
         type: HomeErrorType.parsing,
-        message: baseError.message,
+        message: HomeErrorMessages.parsing,
       );
     }
 
-    return HomeError(
+    return const HomeError(
       type: HomeErrorType.unknown,
-      message: error.toString(),
+      message: HomeErrorMessages.unknown,
     );
   }
 }

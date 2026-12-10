@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'src/core/di/injection_container.dart' as di;
+import 'src/di/injection_container.dart';
 import 'src/presentation/home/home_page.dart';
 
 Future<void> bootstrap({
@@ -8,7 +8,7 @@ Future<void> bootstrap({
   void Function(Widget app)? appRunner,
 }) async {
   WidgetsFlutterBinding.ensureInitialized();
-  await (initializeDependencies ?? di.init)();
+  await (initializeDependencies ?? init)();
   (appRunner ?? runApp)(const MyApp());
 }
 

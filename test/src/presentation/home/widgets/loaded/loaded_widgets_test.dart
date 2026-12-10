@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nasa_apod/src/domain/entities/apod_image.dart';
 import 'package:nasa_apod/src/presentation/details/details_page.dart';
+import 'package:nasa_apod/src/presentation/home/home_cubit.dart';
 import 'package:nasa_apod/src/presentation/home/home_state.dart';
 import 'package:nasa_apod/src/presentation/home/widgets/loaded/image_card.dart';
 import 'package:nasa_apod/src/presentation/home/widgets/loaded/loaded_state_widget.dart';
-import 'package:nasa_apod/src/presentation/home_cubit.dart';
 
 import '../../../test_home_cubit.dart';
 
 void main() {
   group('Loaded widgets', () {
-    testWidgets('LoadedStateWidget renders images and state-specific footers',
-        (tester) async {
+    testWidgets('LoadedStateWidget renders images and state-specific footers', (
+      tester,
+    ) async {
       final cubit = TestHomeCubit(
         initialState: HomeState(
           status: HomeStatus.loaded,
@@ -25,9 +27,7 @@ void main() {
         MaterialApp(
           home: BlocProvider<HomeCubit>.value(
             value: cubit,
-            child: const Scaffold(
-              body: LoadedStateWidget(),
-            ),
+            child: const Scaffold(body: LoadedStateWidget()),
           ),
         ),
       );
@@ -58,15 +58,14 @@ void main() {
       expect(find.text('Erro ao carregar próximas imagens'), findsOneWidget);
     });
 
-    testWidgets('ImageCard renders media metadata and navigates to details',
-        (tester) async {
+    testWidgets('ImageCard renders media metadata and navigates to details', (
+      tester,
+    ) async {
       final image = testImage(title: 'Nebula');
 
       await tester.pumpWidget(
         MaterialApp(
-          home: Scaffold(
-            body: ImageCard(image: image),
-          ),
+          home: Scaffold(body: ImageCard(image: image)),
         ),
       );
 
@@ -91,6 +90,24 @@ void main() {
       );
 
       expect(find.text('About this capture'), findsOneWidget);
+    });
+
+    testWidgets('ImageCard labels unknown media separately', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ImageCard(
+              image: testImage(
+                title: 'Signal',
+                mediaType: ApodMediaType.unknown,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Unknown'), findsOneWidget);
+      expect(find.byIcon(Icons.help_outline), findsOneWidget);
     });
   });
 }

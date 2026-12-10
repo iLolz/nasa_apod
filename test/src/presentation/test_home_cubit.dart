@@ -1,14 +1,13 @@
-import 'package:nasa_apod/src/data/repository/images_repository.dart';
 import 'package:nasa_apod/src/domain/entities/apod_image.dart';
 import 'package:nasa_apod/src/domain/entities/pagination.dart';
+import 'package:nasa_apod/src/domain/repositories/images_repository.dart';
 import 'package:nasa_apod/src/domain/usecase/apod_images_usecase.dart';
+import 'package:nasa_apod/src/presentation/home/home_cubit.dart';
 import 'package:nasa_apod/src/presentation/home/home_state.dart';
-import 'package:nasa_apod/src/presentation/home_cubit.dart';
 
 class TestHomeCubit extends HomeCubit {
-  TestHomeCubit({
-    required HomeState initialState,
-  }) : super(NoopApodImagesUsecase()) {
+  TestHomeCubit({required HomeState initialState})
+    : super(NoopApodImagesUsecase()) {
     emit(initialState);
   }
 
@@ -54,14 +53,18 @@ Pagination testPagination() {
   );
 }
 
-ApodImage testImage({required String title}) {
+ApodImage testImage({
+  required String title,
+  ApodMediaType mediaType = ApodMediaType.image,
+  String? copyright,
+}) {
   return ApodImage(
     previewUrl: 'https://example.com/image.jpg',
     contentUrl: 'https://example.com/hd.jpg',
     title: title,
     description: 'Description',
     date: DateTime(2024, 1, 20),
-    displayDate: '20/01/2024',
-    mediaType: ApodMediaType.image,
+    mediaType: mediaType,
+    copyright: copyright,
   );
 }

@@ -1,22 +1,24 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nasa_apod/src/core/utils/exceptions.dart';
-import 'package:nasa_apod/src/data/repository/images_repository.dart';
 import 'package:nasa_apod/src/domain/entities/apod_image.dart';
 import 'package:nasa_apod/src/domain/entities/pagination.dart';
+import 'package:nasa_apod/src/domain/repositories/images_repository.dart';
 import 'package:nasa_apod/src/domain/usecase/apod_images_usecase.dart';
 
 void main() {
   group('ApodImagesUsecase', () {
-    test('returns images from repository', () async {
+    test('returns images newest first', () async {
       final repository = _FakeImagesRepository(
-        result: [_image(title: 'Galaxy')],
+        result: [
+          _image(title: 'Older', date: DateTime(2024, 1, 19)),
+          _image(title: 'Newer', date: DateTime(2024, 1, 20)),
+        ],
       );
       final usecase = ApodImagesUsecase(repository);
 
       final images = await usecase.call(_pagination());
 
-      expect(images, hasLength(1));
-      expect(images.first.title, 'Galaxy');
+      expect(images.map((image) => image.title), ['Newer', 'Older']);
     });
 
     test('rethrows known base exceptions', () async {
@@ -32,9 +34,7 @@ void main() {
     });
 
     test('wraps unknown exceptions with UsecaseException', () async {
-      final repository = _FakeImagesRepository(
-        error: Exception('broken'),
-      );
+      final repository = _FakeImagesRepository(error: Exception('broken'));
       final usecase = ApodImagesUsecase(repository);
 
       expect(
@@ -46,10 +46,7 @@ void main() {
 }
 
 class _FakeImagesRepository implements ImagesRepository {
-  _FakeImagesRepository({
-    this.result = const [],
-    this.error,
-  });
+  _FakeImagesRepository({this.result = const [], this.error});
 
   final List<ApodImage> result;
   final Object? error;
@@ -64,14 +61,13 @@ class _FakeImagesRepository implements ImagesRepository {
   }
 }
 
-ApodImage _image({required String title}) {
+ApodImage _image({required String title, required DateTime date}) {
   return ApodImage(
     previewUrl: 'https://example.com/image.jpg',
     contentUrl: 'https://example.com/hd.jpg',
     title: title,
     description: 'Description',
-    date: DateTime(2024, 1, 20),
-    displayDate: '20/01/2024',
+    date: date,
     mediaType: ApodMediaType.image,
   );
 }

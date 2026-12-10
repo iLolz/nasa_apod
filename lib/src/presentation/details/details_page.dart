@@ -1,17 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../../core/utils/formatters.dart';
 import '../../domain/entities/apod_image.dart';
+import '../apod_media_style.dart';
 import 'widgets/details_media.dart';
 
 class DetailsPage extends StatelessWidget {
   final ApodImage image;
 
-  const DetailsPage({
-    required this.image,
-    super.key,
-  });
-
-  String get _mediaTypeLabel => image.isVideo ? 'Video' : 'Image';
+  const DetailsPage({required this.image, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -29,9 +26,7 @@ class DetailsPage extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          SliverToBoxAdapter(
-            child: DetailsMedia(image: image),
-          ),
+          SliverToBoxAdapter(child: DetailsMedia(image: image)),
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
             sliver: SliverToBoxAdapter(
@@ -39,9 +34,7 @@ class DetailsPage extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: colorScheme.surface,
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(
-                    color: colorScheme.outlineVariant,
-                  ),
+                  border: Border.all(color: colorScheme.outlineVariant),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
@@ -62,14 +55,17 @@ class DetailsPage extends StatelessWidget {
                         children: [
                           _MetadataChip(
                             icon: Icons.calendar_today_outlined,
-                            label: image.displayDate,
+                            label: Formatters.toDateString(image.date),
                           ),
                           _MetadataChip(
-                            icon: image.isVideo
-                                ? Icons.play_circle_outline
-                                : Icons.image_outlined,
-                            label: _mediaTypeLabel,
+                            icon: apodMediaIcon(image.mediaType),
+                            label: apodMediaLabel(image.mediaType),
                           ),
+                          if (image.hasCopyright)
+                            _MetadataChip(
+                              icon: Icons.copyright,
+                              label: image.copyright!,
+                            ),
                           const _MetadataChip(
                             icon: Icons.public_outlined,
                             label: 'NASA APOD',
@@ -89,9 +85,7 @@ class DetailsPage extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: colorScheme.surface,
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(
-                    color: colorScheme.outlineVariant,
-                  ),
+                  border: Border.all(color: colorScheme.outlineVariant),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 18, 20, 22),
@@ -125,10 +119,7 @@ class DetailsPage extends StatelessWidget {
 }
 
 class _MetadataChip extends StatelessWidget {
-  const _MetadataChip({
-    required this.icon,
-    required this.label,
-  });
+  const _MetadataChip({required this.icon, required this.label});
 
   final IconData icon;
   final String label;
@@ -148,11 +139,7 @@ class _MetadataChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              size: 16,
-              color: colorScheme.onSecondaryContainer,
-            ),
+            Icon(icon, size: 16, color: colorScheme.onSecondaryContainer),
             const SizedBox(width: 6),
             Text(
               label,

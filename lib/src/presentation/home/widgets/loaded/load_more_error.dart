@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../home_cubit.dart';
+import '../../home_cubit.dart';
 import '../../home_state.dart';
 import '../error_panel.dart';
 
-class FailedToLoadMore extends StatelessWidget {
-  const FailedToLoadMore({super.key});
+class LoadMoreError extends StatelessWidget {
+  const LoadMoreError({super.key});
 
   @override
   Widget build(BuildContext context) {

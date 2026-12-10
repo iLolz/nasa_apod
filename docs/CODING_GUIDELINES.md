@@ -152,15 +152,26 @@ class NomeUsecase {
 class NomeCubit extends Cubit<NomeState> {
   final NomeUsecase usecase;
 
-  NomeCubit(this.usecase) : super(NomeStateInitial());
+  NomeCubit(this.usecase) : super(NomeState.initial());
 
   Future<void> loadData() async {
     try {
-      emit(NomeStateLoading());
+      emit(state.copyWith(status: NomeStatus.loading, error: null));
       final result = await usecase.call(params);
-      emit(NomeStateLoaded(result));
+      emit(
+        state.copyWith(
+          status: NomeStatus.loaded,
+          items: result,
+          error: null,
+        ),
+      );
     } catch (e) {
-      emit(NomeStateError());
+      emit(
+        state.copyWith(
+          status: NomeStatus.error,
+          error: NomeError(message: 'Não foi possível carregar os dados.'),
+        ),
+      );
     }
   }
 }
@@ -168,27 +179,38 @@ class NomeCubit extends Cubit<NomeState> {
 
 ### State com Equatable
 ```dart
-abstract class NomeState extends Equatable {
-  const NomeState();
+enum NomeStatus { initial, loading, loaded, error }
 
-  @override
-  List<Object?> get props => [];
-}
-
-class NomeStateInitial extends NomeState {}
-
-class NomeStateLoading extends NomeState {}
-
-class NomeStateLoaded extends NomeState {
+class NomeState extends Equatable {
+  final NomeStatus status;
   final List<NomeEntity> items;
+  final NomeError? error;
 
-  const NomeStateLoaded(this.items);
+  const NomeState({
+    required this.status,
+    this.items = const [],
+    this.error,
+  });
+
+  factory NomeState.initial() {
+    return const NomeState(status: NomeStatus.initial);
+  }
+
+  NomeState copyWith({
+    NomeStatus? status,
+    List<NomeEntity>? items,
+    NomeError? error,
+  }) {
+    return NomeState(
+      status: status ?? this.status,
+      items: items ?? this.items,
+      error: error ?? this.error,
+    );
+  }
 
   @override
-  List<Object?> get props => [items];
+  List<Object?> get props => [status, items, error];
 }
-
-class NomeStateError extends NomeState {}
 ```
 
 ## Boas Práticas
@@ -204,9 +226,10 @@ class NomeStateError extends NomeState {}
 - Crie exceções específicas para cada camada
 
 ### 3. Injeção de Dependências
-- Registre dependências na ordem correta (de baixo para cima)
-- Use `registerLazySingleton` para singletons
-- Use `registerFactory` para instâncias novas
+- Registre dependências em `lib/src/di/injection_container.dart`
+- O contrato do repositório fica em `domain/repositories`
+- Use `registerLazySingleton` para serviços, data sources, repositórios e use cases
+- Use `registerFactory` para cubits
 
 ### 4. Estados
 - Estados devem ser imutáveis

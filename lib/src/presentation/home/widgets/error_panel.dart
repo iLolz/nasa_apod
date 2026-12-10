@@ -29,16 +29,15 @@ class ErrorPanel extends StatelessWidget {
       color: colorScheme.errorContainer.withValues(alpha: 0.5),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: BorderSide(
-          color: colorScheme.error.withValues(alpha: 0.18),
-        ),
+        side: BorderSide(color: colorScheme.error.withValues(alpha: 0.18)),
       ),
       child: Padding(
         padding: EdgeInsets.all(spacing),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment:
-              compact ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+          crossAxisAlignment: compact
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.center,
           children: [
             Container(
               height: compact ? 42 : 52,

@@ -25,10 +25,7 @@ void main() {
 
       final updated = state.copyWith(
         status: HomeStatus.loadMoreError,
-        error: const HomeError(
-          type: HomeErrorType.unknown,
-          message: 'broken',
-        ),
+        error: const HomeError(type: HomeErrorType.unknown, message: 'broken'),
       );
 
       expect(updated.status, HomeStatus.loadMoreError);
@@ -44,10 +41,7 @@ void main() {
       final state = HomeState(
         status: HomeStatus.initialError,
         pagination: testPagination(),
-        error: const HomeError(
-          type: HomeErrorType.unknown,
-          message: 'broken',
-        ),
+        error: const HomeError(type: HomeErrorType.unknown, message: 'broken'),
       );
 
       final updated = state.copyWith(error: null);

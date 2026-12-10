@@ -1,16 +1,15 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/utils/formatters.dart';
 import '../../../../domain/entities/apod_image.dart';
+import '../../../apod_media_style.dart';
 import '../../../details/details_page.dart';
 
 class ImageCard extends StatelessWidget {
   static const _previewSize = 96.0;
 
-  const ImageCard({
-    required this.image,
-    super.key,
-  });
+  const ImageCard({required this.image, super.key});
 
   final ApodImage image;
 
@@ -81,11 +80,7 @@ class ImageCard extends StatelessWidget {
   void _navigateToDetails(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => DetailsPage(
-          image: image,
-        ),
-      ),
+      MaterialPageRoute(builder: (context) => DetailsPage(image: image)),
     );
   }
 
@@ -93,9 +88,8 @@ class ImageCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final mediaTypeLabel = image.isVideo ? 'Video' : 'Image';
-    final mediaTypeIcon =
-        image.isVideo ? Icons.play_circle_outline : Icons.image_outlined;
+    final mediaTypeLabel = apodMediaLabel(image.mediaType);
+    final mediaTypeIcon = apodMediaIcon(image.mediaType);
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -103,9 +97,7 @@ class ImageCard extends StatelessWidget {
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: BorderSide(
-          color: colorScheme.outlineVariant,
-        ),
+        side: BorderSide(color: colorScheme.outlineVariant),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
@@ -146,7 +138,7 @@ class ImageCard extends StatelessWidget {
                               vertical: 5,
                             ),
                             child: Text(
-                              image.displayDate,
+                              Formatters.toDateString(image.date),
                               style: textTheme.labelSmall?.copyWith(
                                 color: colorScheme.onSecondaryContainer,
                                 fontWeight: FontWeight.w700,

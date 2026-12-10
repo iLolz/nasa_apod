@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nasa_apod/main.dart' as app;
-import 'package:nasa_apod/src/core/di/injection_container.dart';
+import 'package:nasa_apod/src/di/injection_container.dart';
+import 'package:nasa_apod/src/presentation/home/home_cubit.dart';
 import 'package:nasa_apod/src/presentation/home/home_page.dart';
 import 'package:nasa_apod/src/presentation/home/home_state.dart';
-import 'package:nasa_apod/src/presentation/home_cubit.dart';
 
 import 'src/presentation/test_home_cubit.dart';
 
 void main() {
   setUp(() async {
-    await sl.reset();
+    await getIt.reset();
   });
 
   tearDown(() async {
-    await sl.reset();
+    await getIt.reset();
   });
 
   testWidgets('bootstrap initializes dependencies and renders app shell', (
@@ -26,7 +26,7 @@ void main() {
     await app.bootstrap(
       initializeDependencies: () async {
         initCalls++;
-        sl.registerFactory<HomeCubit>(
+        getIt.registerFactory<HomeCubit>(
           () => TestHomeCubit(
             initialState: HomeState(
               status: HomeStatus.initialLoading,

@@ -20,7 +20,7 @@ O **NASA APOD** é um aplicativo Flutter que exibe as imagens astronômicas do d
 - ⬜ Busca por data específica
 - ⬜ Compartilhamento de imagens
 - ⬜ Download de imagens em HD
-- ⬜ Modo offline com cache local
+- ⬜ Modo offline completo (o cache atual guarda metadados por janela, não os bytes das imagens)
 - ⬜ Tema claro/escuro
 - ⬜ Internacionalização (i18n)
 
@@ -44,52 +44,38 @@ O projeto segue **Clean Architecture** com as seguintes camadas:
 
 ```
 lib/
-├── main.dart                          # Entry point
+├── main.dart
 └── src/
     ├── core/
     │   ├── services/
-    │   │   └── dio_service.dart       # Configuração do cliente HTTP
     │   └── utils/
-    │       ├── exceptions.dart        # Hierarquia de exceções
-    │       └── formatters.dart        # Formatadores de data
     ├── data/
     │   ├── data_source/
-    │   │   ├── images_data_source.dart      # Interface
-    │   │   └── images_data_source_impl.dart # Implementação
     │   ├── models/
-    │   │   ├── apod_image_model.dart  # DTO da imagem
-    │   │   └── pagination_model.dart  # DTO de paginação
-    │   └── repository/
-    │       ├── images_repository.dart      # Interface
-    │       └── images_repository_impl.dart # Implementação
+    │   └── repository/          # ImagesRepositoryImpl
+    ├── di/
+    │   └── injection_container.dart
     ├── domain/
     │   ├── entities/
-    │   │   ├── apod_image.dart        # Entidade de imagem
-    │   │   └── pagination.dart        # Entidade de paginação
+    │   ├── repositories/        # contrato ImagesRepository
     │   └── usecase/
-    │       └── apod_images_usecase.dart    # Caso de uso principal
     └── presentation/
-        ├── home_cubit.dart            # Gerenciador de estado
         ├── home/
-        │   ├── home_page.dart         # Tela principal
-        │   ├── home_state.dart        # Estados da home
+        │   ├── home_cubit.dart
+        │   ├── home_page.dart
+        │   ├── home_state.dart
         │   └── widgets/
-        │       ├── custom_error.dart  # Widget de erro
-        │       └── loaded/
-        │           ├── image_card.dart       # Card de imagem
-        │           ├── images_list.dart      # Lista de imagens
-        │           ├── load_more_error.dart  # Erro de load more
-        │           └── loaded_state_widget.dart # Widget principal
         └── details/
-            └── details_page.dart      # Tela de detalhes
+            ├── details_page.dart
+            └── widgets/
 ```
 
 ## 🛠️ Stack Tecnológica
 
 | Categoria | Tecnologia |
 |-----------|------------|
-| Framework | Flutter 3.13+ |
-| Linguagem | Dart 3.1+ |
+| Framework | Flutter >= 3.44, pinado em 3.47.4 |
+| Linguagem | Dart >= 3.12 |
 | Gerenciamento de Estado | BLoC/Cubit |
 | Injeção de Dependências | GetIt |
 | Cliente HTTP | Dio |
@@ -138,15 +124,16 @@ flutter run --dart-define=apiKey=SUA_API_KEY --dart-define=baseUrl=https://api.n
 ## 📊 Fluxo de Dados
 
 ```
-1. HomePage inicializa → Registra dependências no GetIt
-2. HomeCubit.getImages() → Emite HomeStateLoading
-3. ApodImagesUsecase.call() → Chama Repository
-4. ImagesRepository.getImages() → Chama DataSource
-5. ImagesDataSource.getImages() → Requisição HTTP via Dio
+1. bootstrap() registra dependências no GetIt
+2. HomePage resolve HomeCubit e chama getImages()
+3. HomeCubit emite status initialLoading
+4. ApodImagesUsecase.call() usa o contrato do domínio
+5. ImagesRepositoryImpl lê o cache da janela ou chama a API
 6. Resposta JSON → ApodImageModel.fromMap()
-7. Model → Entity via toEntity()
-8. HomeCubit → Emite HomeStateLoaded com lista de imagens
-9. UI atualiza via BlocBuilder
+7. Model → ApodImage via toEntity()
+8. Use case ordena do mais recente para o mais antigo
+9. HomeCubit emite status loaded e avança a janela
+10. UI atualiza via BlocBuilder
 ```
 
 ## 🔗 Links Úteis
