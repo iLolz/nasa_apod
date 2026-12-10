@@ -54,7 +54,7 @@ lib/
     │   ├── models/
     │   └── repository/          # ImagesRepositoryImpl
     ├── di/
-    │   └── injection_container.dart
+    │   └── app_scope.dart
     ├── domain/
     │   ├── entities/
     │   ├── repositories/        # contrato ImagesRepository
@@ -77,7 +77,7 @@ lib/
 | Framework | Flutter >= 3.44, pinado em 3.47.4 |
 | Linguagem | Dart >= 3.12 |
 | Gerenciamento de Estado | BLoC/Cubit |
-| Injeção de Dependências | GetIt |
+| Injeção de Dependências | RepositoryProvider e BlocProvider |
 | Cliente HTTP | Dio |
 | Cache de Imagens | cached_network_image |
 | Player de Vídeo | youtube_player_flutter |
@@ -124,8 +124,8 @@ flutter run --dart-define=apiKey=SUA_API_KEY --dart-define=baseUrl=https://api.n
 ## 📊 Fluxo de Dados
 
 ```
-1. bootstrap() registra dependências no GetIt
-2. HomePage resolve HomeCubit e chama getImages()
+1. bootstrap() monta o grafo em AppScope
+2. HomePage cria HomeCubit com o use case do RepositoryProvider e chama getImages()
 3. HomeCubit emite status initialLoading
 4. ApodImagesUsecase.call() usa o contrato do domínio
 5. ImagesRepositoryImpl lê o cache da janela ou chama a API
@@ -141,4 +141,3 @@ flutter run --dart-define=apiKey=SUA_API_KEY --dart-define=baseUrl=https://api.n
 - [NASA APOD API](https://api.nasa.gov/)
 - [Documentação Flutter](https://docs.flutter.dev/)
 - [BLoC Library](https://bloclibrary.dev/)
-- [GetIt Package](https://pub.dev/packages/get_it)

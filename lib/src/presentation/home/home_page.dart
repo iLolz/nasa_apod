@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../di/injection_container.dart';
+import '../../domain/usecase/apod_images_usecase.dart';
 import 'home_cubit.dart';
 import 'home_state.dart';
 import 'widgets/custom_error.dart';
@@ -15,7 +15,8 @@ class HomePage extends StatelessWidget {
     return SafeArea(
       child: Scaffold(
         body: BlocProvider<HomeCubit>(
-          create: (context) => getIt<HomeCubit>()..getImages(),
+          create: (context) =>
+              HomeCubit(context.read<ApodImagesUsecase>())..getImages(),
           child: BlocBuilder<HomeCubit, HomeState>(
             builder: (context, HomeState state) {
               if (state.isInitialLoading) {

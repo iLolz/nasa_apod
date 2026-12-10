@@ -66,7 +66,7 @@ flutter run --dart-define=apiKey=YOUR_API_KEY --dart-define=baseUrl=https://api.
 
 ## Current Architecture
 
-- `main.dart` bootstraps Flutter bindings, initializes GetIt, and launches the app.
+- `main.dart` bootstraps Flutter bindings, builds `AppScope`, and launches the app.
 - `src/core` contains shared infrastructure such as Dio setup, formatters, and custom exceptions.
 - `src/data` contains remote and local data sources, DTO models, and the repository implementation.
 - `src/domain` contains entities, the repository contract, pagination rules, and the use case.
@@ -102,7 +102,6 @@ flutter run --dart-define=apiKey=YOUR_API_KEY --dart-define=baseUrl=https://api.
 - `dio` `^5.11.1`
 - `bloc` `^9.2.1`
 - `flutter_bloc` `^9.1.1`
-- `get_it` `^9.2.1`
 - `equatable` `^2.1.0`
 - `cached_network_image` `^4.0.0`
 - `intl` `^0.20.2`

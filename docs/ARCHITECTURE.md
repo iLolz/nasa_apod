@@ -39,7 +39,7 @@ UI -> HomeCubit -> ApodImagesUsecase -> ImagesRepository
 
 Resumo do fluxo:
 
-- `bootstrap()` cria as dependências no GetIt e a tela inicial resolve `HomeCubit`
+- `bootstrap()` monta o grafo em `AppScope` e publica o use case com `RepositoryProvider`
 - `HomeCubit` solicita imagens ao use case com a janela já guardada no estado
 - o use case pede os itens ao contrato `ImagesRepository`, que vive no domínio, e ordena do mais recente para o mais antigo
 - a implementação consulta o cache local por janela histórica
@@ -97,20 +97,19 @@ Pontos relevantes:
 
 ## Injeção de Dependências
 
-O projeto usa GetIt configurado em [injection_container.dart](../lib/src/di/injection_container.dart), chamado por `bootstrap()` em [main.dart](../lib/main.dart). O composition root fica fora de `core/` porque registra o cubit.
+O grafo é montado em [app_scope.dart](../lib/src/di/app_scope.dart) e chamado por `bootstrap()` em [main.dart](../lib/main.dart). Não há service locator. O composition root fica fora de `core/` porque conhece as implementações de dados.
 
-`apiKey` e `baseUrl` são obrigatórios. Sem eles, a inicialização lança `ConfigurationException`.
+`MyApp` publica `ApodImagesUsecase` com `RepositoryProvider`. `HomePage` cria um `HomeCubit` novo com `BlocProvider` e `context.read<ApodImagesUsecase>()`. Cada página recebe o próprio cubit.
 
-Dependências registradas:
+`apiKey` e `baseUrl` são obrigatórios. Sem eles, `AppScope.create()` lança `ConfigurationException` antes de `runApp`.
+
+Objetos criados no grafo:
 
 - `Dio`
 - `ImagesDataSource`
 - `ImagesLocalDataSource`
 - `ImagesRepository` (contrato de domínio, implementação de dados)
 - `ApodImagesUsecase`
-- `HomeCubit`
-
-`HomeCubit` é registrado como factory. O restante usa singleton lazy.
 
 ## Estado da Home
 
@@ -185,7 +184,7 @@ O projeto possui cobertura automatizada para:
 - data source remoto, cache em arquivo e cache em memória
 - repositório, incluindo falha de cache e janela do dia atual
 - widget tests da home, de `DetailsMedia` e de `DetailsPage`
-- bootstrap, configuração obrigatória e injeção de dependências
+- bootstrap, configuração obrigatória e composição do grafo
 
 Comandos usados no dia a dia:
 
@@ -201,8 +200,7 @@ flutter test --coverage
 |--------|--------|-----------|
 | `dio` | `^5.11.1` | Cliente HTTP |
 | `bloc` | `^9.2.1` | Gerenciamento de estado |
-| `flutter_bloc` | `^9.1.1` | Integração com Flutter |
-| `get_it` | `^9.2.1` | Injeção de dependências |
+| `flutter_bloc` | `^9.1.1` | Integração com Flutter e providers |
 | `equatable` | `^2.1.0` | Comparação de objetos |
 | `cached_network_image` | `^4.0.0` | Cache e carregamento de imagens |
 | `intl` | `^0.20.2` | Formatação de datas |

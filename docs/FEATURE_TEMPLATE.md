@@ -61,24 +61,16 @@ Este documento serve como guia para criar novas features seguindo a arquitetura 
 
 ### 4. Injeção de Dependências
 
-Registrar em `lib/src/di/injection_container.dart`:
+Inclua a construção em `lib/src/di/app_scope.dart` e publique na árvore:
 
 ```dart
-getIt.registerLazySingleton<NomeDataSource>(
-  () => NomeDataSourceImpl(getIt()),
-);
+RepositoryProvider<NomeUsecase>.value(
+  value: usecase,
+)
 
-getIt.registerLazySingleton<NomeRepository>(
-  () => NomeRepositoryImpl(remote: getIt()),
-);
-
-getIt.registerLazySingleton<NomeUsecase>(
-  () => NomeUsecase(getIt()),
-);
-
-getIt.registerFactory<NomeCubit>(
-  () => NomeCubit(getIt()),
-);
+BlocProvider<NomeCubit>(
+  create: (context) => NomeCubit(context.read<NomeUsecase>()),
+)
 ```
 
 ---

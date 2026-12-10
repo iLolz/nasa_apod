@@ -226,10 +226,10 @@ class NomeState extends Equatable {
 - Crie exceções específicas para cada camada
 
 ### 3. Injeção de Dependências
-- Registre dependências em `lib/src/di/injection_container.dart`
+- Monte o grafo em `lib/src/di/app_scope.dart`
+- Publique o use case com `RepositoryProvider`
+- Crie o cubit com `BlocProvider` e leia a dependência com `context.read`
 - O contrato do repositório fica em `domain/repositories`
-- Use `registerLazySingleton` para serviços, data sources, repositórios e use cases
-- Use `registerFactory` para cubits
 
 ### 4. Estados
 - Estados devem ser imutáveis

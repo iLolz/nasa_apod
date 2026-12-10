@@ -38,7 +38,7 @@ lib/
     │   ├── data_source/                   ← API, cache em arquivo e memória
     │   ├── models/                        ← DTOs
     │   └── repository/                    ← Implementação
-    ├── di/injection_container.dart        ← Composition root
+    ├── di/app_scope.dart                  ← Composition root
     ├── domain/
     │   ├── entities/
     │   ├── repositories/                  ← Contrato
@@ -56,7 +56,7 @@ lib/
                     └──────┬──────┘
                            │
                     ┌──────▼──────┐
-                    │  HomePage   │ ◄── Resolve o cubit no GetIt
+                    │  HomePage   │ ◄── BlocProvider lê o use case
                     └──────┬──────┘
                            │
               ┌────────────┼────────────┐
